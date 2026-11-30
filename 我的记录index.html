@@ -1,0 +1,821 @@
+html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的记录</title>
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    color: #333;
+    background-color: #f7f3ea;
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    transition: background-color 0.2s ease;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  .topbar,
+  .form-card,
+  .record-card {
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 22px;
+    color: #222;
+  }
+
+  h2 {
+    margin: 0 0 10px;
+    font-size: 18px;
+    color: #222;
+  }
+
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+
+  #searchInput {
+    flex: 1;
+    min-width: 180px;
+    padding: 9px 12px;
+    border: 1px solid #cfd8e3;
+    border-radius: 10px;
+    font-size: 14px;
+    outline: none;
+  }
+
+  #searchInput:focus,
+  textarea:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14);
+  }
+
+  .bg-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    font-size: 14px;
+    color: #555;
+  }
+
+  #colorSwatches {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .swatch {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px #ccc;
+    cursor: pointer;
+  }
+
+  .swatch.active {
+    box-shadow: 0 0 0 3px #3b82f6;
+  }
+
+  .btn {
+    border: 1px solid #cfd8e3;
+    background: #fff;
+    color: #333;
+    padding: 8px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    font-family: inherit;
+  }
+
+  .btn:hover {
+    background: #f5f7fa;
+  }
+
+  .btn.primary {
+    background: #3b82f6;
+    border-color: #3b82f6;
+    color: #fff;
+  }
+
+  .btn.primary:hover {
+    background: #2563eb;
+  }
+
+  .btn.danger {
+    color: #c0392b;
+    border-color: #f0c4be;
+  }
+
+  .btn.small {
+    padding: 6px 10px;
+    font-size: 13px;
+    border-radius: 8px;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 110px;
+    padding: 12px;
+    border: 1px solid #cfd8e3;
+    border-radius: 12px;
+    font-size: 15px;
+    font-family: inherit;
+    resize: vertical;
+    background: rgba(255, 255, 255, 0.95);
+    outline: none;
+  }
+
+  .form-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+
+  .hint {
+    color: #777;
+    font-size: 13px;
+  }
+
+  .preview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .preview-item {
+    position: relative;
+    aspect-ratio: 1 / 1;
+  }
+
+  .preview-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 8px;
+    cursor: zoom-in;
+    background: #eee;
+  }
+
+  .remove-img {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 22px;
+    height: 22px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.65);
+    color: #fff;
+    cursor: pointer;
+    line-height: 1;
+    font-size: 16px;
+  }
+
+  .record-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .record-date {
+    color: #777;
+    font-size: 13px;
+  }
+
+  .record-text {
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.65;
+    font-size: 15px;
+  }
+
+  .record-images {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .record-images img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 8px;
+    cursor: zoom-in;
+    background: #eee;
+  }
+
+  .record-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+
+  .empty {
+    text-align: center;
+    color: #777;
+    padding: 34px 12px;
+    background: rgba(255, 255, 255, 0.75);
+    border-radius: 16px;
+  }
+
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.78);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 999;
+  }
+
+  .modal.show {
+    display: flex;
+  }
+
+  .modal img {
+    max-width: 95vw;
+    max-height: 90vh;
+    border-radius: 8px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.82);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 14px;
+    display: none;
+    z-index: 1000;
+    max-width: 90vw;
+    text-align: center;
+  }
+
+  .toast.show {
+    display: block;
+  }
+
+  @media (max-width: 600px) {
+    .container { padding: 10px; }
+    .topbar, .form-card, .record-card { padding: 12px; border-radius: 14px; }
+    h1 { font-size: 20px; }
+    .bg-controls { font-size: 13px; }
+    .record-images { grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="topbar">
+    <h1>我的记录</h1>
+
+    <div class="toolbar">
+      <input id="searchInput" type="text" placeholder="搜索文字记录...">
+      <button id="clearSearchBtn" class="btn small" type="button">清空搜索</button>
+    </div>
+
+    <div class="bg-controls">
+      <span>背景色：</span>
+      <div id="colorSwatches"></div>
+      <button id="chooseBgBtn" class="btn small" type="button">选择背景图片</button>
+      <button id="clearBgBtn" class="btn small" type="button">清除背景图片</button>
+      <input type="file" id="bgInput" accept="image/*" hidden>
+    </div>
+  </div>
+
+  <div class="form-card" id="formCard">
+    <h2 id="formTitle">新建记录</h2>
+    <textarea id="textInput" placeholder="写点什么..."></textarea>
+
+    <div class="form-actions">
+      <button id="addImagesBtn" class="btn" type="button">添加图片</button>
+      <span id="imageCount" class="hint">0/9 张</span>
+      <input type="file" id="recordImageInput" accept="image/*" multiple hidden>
+    </div>
+
+    <div id="previewGrid" class="preview-grid"></div>
+
+    <div class="form-actions">
+      <button id="saveBtn" class="btn primary" type="button">保存记录</button>
+      <button id="cancelEditBtn" class="btn" type="button" style="display:none;">取消编辑</button>
+    </div>
+  </div>
+
+  <div id="recordList"></div>
+</div>
+
+<div id="modal" class="modal">
+  <img id="modalImg" alt="查看大图">
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  const RECORDS_KEY = 'my_records_v1';
+  const BG_COLOR_KEY = 'my_bg_color_v1';
+  const BG_IMAGE_KEY = 'my_bg_image_v1';
+
+  const COLORS = [
+    { name: '米白', value: '#f7f3ea' },
+    { name: '浅蓝', value: '#eaf4ff' },
+    { name: '浅绿', value: '#eaf7ee' },
+    { name: '浅粉', value: '#fff0f5' },
+    { name: '浅灰', value: '#f0f2f5' },
+    { name: '浅黄', value: '#fffbe6' }
+  ];
+
+  const searchInput = document.getElementById('searchInput');
+  const clearSearchBtn = document.getElementById('clearSearchBtn');
+  const colorSwatches = document.getElementById('colorSwatches');
+  const chooseBgBtn = document.getElementById('chooseBgBtn');
+  const clearBgBtn = document.getElementById('clearBgBtn');
+  const bgInput = document.getElementById('bgInput');
+  const formCard = document.getElementById('formCard');
+  const formTitle = document.getElementById('formTitle');
+  const textInput = document.getElementById('textInput');
+  const addImagesBtn = document.getElementById('addImagesBtn');
+  const imageCount = document.getElementById('imageCount');
+  const recordImageInput = document.getElementById('recordImageInput');
+  const previewGrid = document.getElementById('previewGrid');
+  const saveBtn = document.getElementById('saveBtn');
+  const cancelEditBtn = document.getElementById('cancelEditBtn');
+  const recordList = document.getElementById('recordList');
+  const modal = document.getElementById('modal');
+  const modalImg = document.getElementById('modalImg');
+  const toast = document.getElementById('toast');
+
+  let records = loadRecords();
+  let selectedImages = [];
+  let editingId = null;
+  let currentBgColor = storageGet(BG_COLOR_KEY, COLORS[0].value);
+  let currentBgImage = storageGet(BG_IMAGE_KEY, '');
+  let toastTimer = null;
+
+  if (!COLORS.some(c => c.value === currentBgColor)) {
+    currentBgColor = COLORS[0].value;
+  }
+
+  function storageGet(key, fallback) {
+    try {
+      const value = localStorage.getItem(key);
+      return value === null ? fallback : value;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function storageSet(key, value) {
+    try {
+      localStorage.setItem(key, value);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function loadRecords() {
+    try {
+      const raw = localStorage.getItem(RECORDS_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function persistRecords(nextRecords) {
+    try {
+      localStorage.setItem(RECORDS_KEY, JSON.stringify(nextRecords));
+      return true;
+    } catch (e) {
+      showToast('保存失败：浏览器本地存储空间不足。请删除部分图片或记录后重试。');
+      return false;
+    }
+  }
+
+  function showToast(message) {
+    toast.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.classList.remove('show');
+    }, 2600);
+  }
+
+  function pad2(n) {
+    return String(n).padStart(2, '0');
+  }
+
+  function formatDate(timestamp) {
+    const d = new Date(timestamp);
+    if (isNaN(d.getTime())) return '';
+    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, s => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[s]));
+  }
+
+  function applyBackground() {
+    if (currentBgImage) {
+      document.body.style.backgroundImage = `url("${currentBgImage}")`;
+    } else {
+      document.body.style.backgroundImage = 'none';
+    }
+    document.body.style.backgroundColor = currentBgColor;
+    document.body.style.backgroundSize = 'cover';
+    document.body.style.backgroundPosition = 'center';
+    document.body.style.backgroundAttachment = 'fixed';
+  }
+
+  function renderSwatches() {
+    colorSwatches.innerHTML = '';
+    COLORS.forEach(color => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'swatch';
+      button.style.backgroundColor = color.value;
+      button.dataset.color = color.value;
+      button.title = color.name;
+      button.setAttribute('aria-label', color.name);
+      colorSwatches.appendChild(button);
+    });
+    updateSwatchActive();
+  }
+
+  function updateSwatchActive() {
+    document.querySelectorAll('.swatch').forEach(button => {
+      button.classList.toggle('active', button.dataset.color === currentBgColor);
+    });
+  }
+
+  function renderPreview() {
+    imageCount.textContent = `${selectedImages.length}/9 张`;
+    previewGrid.innerHTML = selectedImages.map((src, index) => `
+      <div class="preview-item">
+        <img src="${src}" alt="预览图 ${index + 1}">
+        <button class="remove-img" type="button" data-remove-index="${index}" title="移除图片" aria-label="移除图片">×</button>
+      </div>
+    `).join('');
+  }
+
+  function resetForm() {
+    editingId = null;
+    selectedImages = [];
+    textInput.value = '';
+    formTitle.textContent = '新建记录';
+    saveBtn.textContent = '保存记录';
+    cancelEditBtn.style.display = 'none';
+    renderPreview();
+  }
+
+  function startEdit(id) {
+    const record = records.find(item => item.id === id);
+    if (!record) return;
+    editingId = id;
+    textInput.value = record.text || '';
+    selectedImages = Array.isArray(record.images) ? [...record.images] : [];
+    formTitle.textContent = '编辑记录';
+    saveBtn.textContent = '保存修改';
+    cancelEditBtn.style.display = 'inline-block';
+    renderPreview();
+    formCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    textInput.focus();
+  }
+
+  function renderRecords() {
+    const term = searchInput.value.trim().toLowerCase();
+    const filtered = term
+      ? records.filter(record => (record.text || '').toLowerCase().includes(term))
+      : records;
+
+    if (!filtered.length) {
+      recordList.innerHTML = `<div class="empty">${term ? '没有找到匹配的记录' : '还没有记录，先写一条吧。'}</div>`;
+      return;
+    }
+
+    recordList.innerHTML = filtered.map(record => {
+      const images = Array.isArray(record.images) ? record.images : [];
+      const imagesHtml = images.length
+        ? `<div class="record-images">${images.map(src => `<img class="record-img" src="${src}" alt="记录图片">`).join('')}</div>`
+        : '';
+      const textHtml = record.text
+        ? `<div class="record-text">${escapeHtml(record.text)}</div>`
+        : '';
+
+      return `
+        <div class="record-card" data-id="${record.id}">
+          <div class="record-header">
+            <span class="record-date">${formatDate(record.createdAt)}</span>
+          </div>
+          ${textHtml}
+          ${imagesHtml}
+          <div class="record-actions">
+            <button class="btn small" type="button" data-edit="${record.id}">编辑</button>
+            <button class="btn small danger" type="button" data-delete="${record.id}">删除</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function compressImage(file, maxSize, quality) {
+    return new Promise((resolve, reject) => {
+      if (!file || !file.type || !file.type.startsWith('image/')) {
+        reject(new Error('请选择图片文件'));
+        return;
+      }
+
+      const reader = new FileReader();
+
+      reader.onload = () => {
+        const img = new Image();
+
+        img.onload = () => {
+          let width = img.naturalWidth || img.width;
+          let height = img.naturalHeight || img.height;
+
+          if (!width || !height) {
+            reject(new Error('图片尺寸读取失败'));
+            return;
+          }
+
+          if (width > height && width > maxSize) {
+            height = Math.round(height * maxSize / width);
+            width = maxSize;
+          } else if (height >= width && height > maxSize) {
+            width = Math.round(width * maxSize / height);
+            height = maxSize;
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            reject(new Error('图片处理失败'));
+            return;
+          }
+
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, width, height);
+          ctx.drawImage(img, 0, 0, width, height);
+
+          try {
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          } catch (e) {
+            reject(new Error('图片转换失败'));
+          }
+        };
+
+        img.onerror = () => reject(new Error('图片读取失败，可能格式不支持'));
+        img.src = reader.result;
+      };
+
+      reader.onerror = () => reject(new Error('图片读取失败'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function openModal(src) {
+    modalImg.src = src;
+    modal.classList.add('show');
+  }
+
+  function closeModal() {
+    modal.classList.remove('show');
+    modalImg.src = '';
+  }
+
+  function deleteRecord(id) {
+    if (!confirm('确定删除这条记录吗？删除后无法恢复。')) return;
+
+    const nextRecords = records.filter(record => record.id !== id);
+    if (!persistRecords(nextRecords)) return;
+
+    records = nextRecords;
+    if (editingId === id) resetForm();
+    renderRecords();
+    showToast('已删除');
+  }
+
+  colorSwatches.addEventListener('click', event => {
+    const button = event.target.closest('.swatch');
+    if (!button) return;
+
+    currentBgColor = button.dataset.color;
+    if (!storageSet(BG_COLOR_KEY, currentBgColor)) {
+      showToast('背景色已切换，但浏览器未能记住设置');
+    }
+    applyBackground();
+    updateSwatchActive();
+  });
+
+  chooseBgBtn.addEventListener('click', () => bgInput.click());
+
+  clearBgBtn.addEventListener('click', () => {
+    try {
+      localStorage.removeItem(BG_IMAGE_KEY);
+    } catch (e) {}
+    currentBgImage = '';
+    applyBackground();
+    showToast('已清除背景图片');
+  });
+
+  bgInput.addEventListener('change', async () => {
+    const file = bgInput.files && bgInput.files[0];
+    bgInput.value = '';
+    if (!file) return;
+
+    showToast('正在处理背景图片...');
+    try {
+      const dataUrl = await compressImage(file, 1600, 0.75);
+      if (!storageSet(BG_IMAGE_KEY, dataUrl)) {
+        throw new Error('背景图片太大，浏览器本地存储空间不足');
+      }
+      currentBgImage = dataUrl;
+      applyBackground();
+      showToast('背景图片已设置');
+    } catch (e) {
+      showToast(e.message || '背景图片处理失败');
+    }
+  });
+
+  addImagesBtn.addEventListener('click', () => recordImageInput.click());
+
+  recordImageInput.addEventListener('change', async () => {
+    const files = Array.from(recordImageInput.files || []);
+    recordImageInput.value = '';
+    if (!files.length) return;
+
+    const remaining = 9 - selectedImages.length;
+    if (remaining <= 0) {
+      showToast('最多只能添加 9 张图片');
+      return;
+    }
+
+    if (files.length > remaining) {
+      showToast(`最多还能添加 ${remaining} 张，已选择前 ${remaining} 张`);
+    }
+
+    const toProcess = files.slice(0, remaining);
+    showToast('正在处理图片...');
+
+    for (const file of toProcess) {
+      try {
+        const dataUrl = await compressImage(file, 1000, 0.7);
+        selectedImages.push(dataUrl);
+        renderPreview();
+      } catch (e) {
+        showToast(e.message || '图片处理失败');
+      }
+    }
+  });
+
+  previewGrid.addEventListener('click', event => {
+    const removeButton = event.target.closest('[data-remove-index]');
+    if (removeButton) {
+      selectedImages.splice(Number(removeButton.dataset.removeIndex), 1);
+      renderPreview();
+      return;
+    }
+    if (event.target.matches('img')) {
+      openModal(event.target.src);
+    }
+  });
+
+  saveBtn.addEventListener('click', () => {
+    const text = textInput.value.trim();
+
+    if (!text && selectedImages.length === 0) {
+      showToast('请写点文字或添加图片');
+      return;
+    }
+
+    const wasEditing = Boolean(editingId);
+    let nextRecords;
+
+    if (editingId) {
+      if (!records.some(record => record.id === editingId)) {
+        resetForm();
+        showToast('原记录不存在，已取消编辑');
+        return;
+      }
+
+      nextRecords = records.map(record => {
+        if (record.id !== editingId) return record;
+        return {
+          ...record,
+          text,
+          images: [...selectedImages],
+          updatedAt: Date.now()
+        };
+      });
+    } else {
+      nextRecords = [
+        {
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+          text,
+          images: [...selectedImages],
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        },
+        ...records
+      ];
+    }
+
+    if (!persistRecords(nextRecords)) return;
+
+    records = nextRecords;
+    resetForm();
+    renderRecords();
+    showToast(wasEditing ? '修改已保存' : '记录已保存');
+  });
+
+  cancelEditBtn.addEventListener('click', resetForm);
+
+  searchInput.addEventListener('input', renderRecords);
+
+  clearSearchBtn.addEventListener('click', () => {
+    searchInput.value = '';
+    renderRecords();
+    searchInput.focus();
+  });
+
+  recordList.addEventListener('click', event => {
+    const editButton = event.target.closest('[data-edit]');
+    if (editButton) {
+      startEdit(editButton.dataset.edit);
+      return;
+    }
+
+    const deleteButton = event.target.closest('[data-delete]');
+    if (deleteButton) {
+      deleteRecord(deleteButton.dataset.delete);
+      return;
+    }
+
+    if (event.target.matches('img.record-img')) {
+      openModal(event.target.src);
+    }
+  });
+
+  modal.addEventListener('click', closeModal);
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeModal();
+  });
+
+  renderSwatches();
+  applyBackground();
+  renderPreview();
+  renderRecords();
+</script>
+
+</body>
+</html>
